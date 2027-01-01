@@ -52,8 +52,8 @@ jobs:
 
       - name: Verify PyPI release
         env:
-          TAG: ${{ github.ref_name }}
-        run: curl --fail --silent --show-error "https://pypi.org/pypi/{{ cookiecutter.project_name }}/$TAG/json" --output /dev/null
+          TAG: {% raw %}${{ github.ref_name }}{% endraw %}
+        run: curl --fail --silent --show-error "https://pypi.org/pypi/{{ cookiecutter.app_name }}/$TAG/json" --output /dev/null
 
   github-release:
     needs: [publish]
@@ -66,7 +66,7 @@ jobs:
 
       - name: Write release notes
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: {% raw %}${{ github.ref_name }}{% endraw %}
         run: |
           awk -v heading="## [$TAG]" '
             /^## / { if (found) exit; if (index($0, heading) == 1) { found = 1; next } }
@@ -84,6 +84,6 @@ jobs:
 
       - name: Create GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          GH_TOKEN: {% raw %}${{ github.token }}{% endraw %}
+          TAG: {% raw %}${{ github.ref_name }}{% endraw %}
         run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
